@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl" translate="no">
+<!-- The small window that stands on BidManager. A phone lets only a video stand on another program, so the totals are drawn into one.
+     They come from the calculator with the address, behind the #, which no server gets to see. Nothing is read from BidManager and nothing is pressed there.
+     make-app.js puts the style of mazad.html into this page. Nothing here is secret. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="google" content="notranslate">
+<title>Mazad</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cmx3l4jpU1T2zXxCQnbsAxYbvmlIZspgvpBGiF36DbE=' 'sha256-SMJoSKyYWF26v6rrW8oai1PIP1lMN2usOn1aCCg6k5c='; media-src blob: mediastream:; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#111815" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light;--bg:#f3f5f4;--card:#fff;--ink:#14201b;--dim:#5b6963;--line:#d5dcd8;--go:#0b6b4a;--goink:#fff;--pick:#d9eee5;--warn:#8a4b00;--warnbg:#fff1d9;--over:#a3261b}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111815;--card:#1a2420;--ink:#ecf2ef;--dim:#9dada5;--line:#33413a;--go:#46c494;--goink:#06251a;--pick:#24443a;--warn:#ffcf87;--warnbg:#3a2a10;--over:#ff9d92}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#111815;--card:#1a2420;--ink:#ecf2ef;--dim:#9dada5;--line:#33413a;--go:#46c494;--goink:#06251a;--pick:#24443a;--warn:#ffcf87;--warnbg:#3a2a10;--over:#ff9d92}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",Tahoma,system-ui,sans-serif}
+#app{max-width:460px;margin:0 auto;padding:10px}
+@supports(padding:max(1px,2px)){#app{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+.tabs{margin-bottom:8px}
+button,input,select,textarea,.btn{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-height:38px}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.btn{display:block;text-align:center;text-decoration:none}
+a{color:var(--go)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--go);outline-offset:1px}
+.grow{flex:1}
+.tabs button{flex:1 1 auto}
+button.on,.btn.on{background:var(--go);color:var(--goink);border-color:var(--go)}
+label,.label{display:block;color:var(--dim);font-size:13px;margin-top:8px}
+label input,label select{display:block;width:100%;color:var(--ink);font-size:15px}
+.label{display:flex;justify-content:space-between;align-items:center;min-height:24px}
+.label label{margin:0}
+.seg{display:flex;flex:1}
+.seg button{flex:1;padding:7px 4px}
+.seg button:first-child{border-radius:0 8px 8px 0}
+.seg button:last-child{border-radius:8px 0 0 8px;border-right:0}
+.combo{position:relative}
+.combo input{width:100%;direction:ltr;text-align:left;font-weight:600}
+#places{position:absolute;inset:100% 0 auto;z-index:5;margin:2px 0 0;padding:4px;list-style:none;max-height:270px;overflow:auto;direction:ltr;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px #0003}
+#places li{display:flex;justify-content:space-between;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer}
+#places li.cur{background:var(--pick)}
+#places li.none{cursor:default;direction:rtl;text-align:right;color:var(--warn)}
+#places span:last-child{font-variant-numeric:tabular-nums}
+#bid{font-size:26px;font-weight:700;text-align:center;direction:ltr;width:100%}
+.total{display:flex;flex-direction:column;justify-content:center;min-height:112px;background:var(--go);color:var(--goink);border-radius:12px;padding:8px 14px;margin:10px 0 6px;text-align:center}
+.total b{display:block;font-size:40px;line-height:1.15;direction:ltr;font-variant-numeric:tabular-nums}
+.total small{display:block;font-size:13px}
+.total.over{background:var(--over);color:var(--bg)}
+.total.none{background:var(--warnbg);color:var(--warn)}
+.total.none b{font-size:18px;direction:rtl;line-height:1.5}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:6px 10px;font-size:13px;margin:8px 0}
+.warn div+div{margin-top:4px}
+table{width:100%;border-collapse:collapse}
+td{padding:4px 2px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:left;direction:ltr;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:80px;direction:ltr;text-align:left}
+h2{font-size:16px;margin:22px 0 4px}
+.wide{width:100%}
+#code{margin-bottom:8px;text-align:center;font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.dim{color:var(--dim);font-size:13px;margin:2px 0 6px}
+bdi{white-space:nowrap}
+/* reading the auction page */
+#calcView{display:flex;flex-direction:column}
+#calcView.page #notes{order:1}
+#calcView.page #where,#calcView.page #bidBox{order:2}
+#calcView.page #costs{order:3}
+#link{font-size:13px;color:var(--dim);display:flex;gap:7px;align-items:center;margin-bottom:4px}
+#link::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--line)}
+#link.on::before{background:var(--go)}
+#link.lost{color:var(--over)}
+#link.lost::before{background:var(--over)}
+#cars{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#cars button{flex:none;max-width:170px;min-height:30px;padding:2px 10px;font-size:13px}
+#cars.mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+#cars.mine button{max-width:none;padding:4px 6px;line-height:1.35}
+#cars span,#cars b{display:block;white-space:nowrap}
+#cars span{overflow:hidden;text-overflow:ellipsis}
+#cars b{font-size:16px}
+#who{direction:ltr;text-align:left;margin-top:4px}
+#who b{font-size:17px;line-height:1.3}
+#drop{margin-top:16px}
+#raises{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#raises>*{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 4px;text-align:center;direction:ltr;font-variant-numeric:tabular-nums;font-size:13px;color:var(--dim)}
+#raises b{display:block;font-size:17px;line-height:1.3;color:var(--ink)}
+#raises .over b{color:var(--over)}
+.kinds{flex-wrap:wrap;margin-top:8px}
+.kinds .seg,.kinds button{flex:1 1 auto}
+.kinds button{padding:7px 5px;font-size:14px}
+#near{flex-wrap:wrap;margin-top:8px}
+#near button{flex:1 1 auto;direction:ltr;font-size:14px;color:var(--go);border-color:var(--go)}
+#onBm{color:var(--go);border-color:var(--go);font-weight:600;margin-bottom:8px}
+.money label{flex:1;margin-top:0;font-weight:600;color:var(--ink)}
+.money input{direction:ltr;text-align:center;font-size:18px;font-weight:700}
+.money input::placeholder{font-size:15px;font-weight:400}
+#named{display:flex;align-items:center;gap:10px}
+#named input{flex:1;width:auto}
+.how{margin:6px 0;padding-inline-start:22px}
+.how li{margin:6px 0}
+/* amounts that are automatic until something is typed over them */
+.amt{width:150px;white-space:nowrap}
+.amt input{width:104px;min-height:30px;padding:2px 6px;text-align:right;direction:ltr;background:none;border-color:transparent transparent var(--line);border-radius:4px}
+.amt input:hover,.amt input:focus{border-color:var(--go)}
+.amt input.miss{border:1px dashed var(--warn)}
+.amt input.miss::placeholder{color:var(--warn);opacity:1}
+input.hand,.amt input.hand{background:var(--pick);border-color:var(--go);font-weight:600}
+.back{min-height:24px;padding:0 8px;font-size:12px;color:var(--go);border-color:var(--go);background:none}
+/* fingers; and 16px, below which an iPhone zooms into the field */
+@media(pointer:coarse){
+  body,label input,label select,button,input,select,textarea,.btn{font-size:16px}
+  button,input,select,textarea,.btn{min-height:44px}
+  .amt input{min-height:40px}
+  .back{min-height:34px;padding:0 12px;font-size:14px}
+  #cars button{min-height:44px;max-width:210px;font-size:14px}
+  #places li{padding:10px 8px}
+}
+[hidden]{display:none!important}
+</style>
+<style>
+#card{display:block;width:100%;margin:8px 0;border:1px solid var(--line);border-radius:12px}
+video{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main id="app">
+  <div id="none" class="warn" hidden>چ بها نەهاتن. <a href="./">Mazad ڤەکە</a>، جهێ سەیارێ هەلبژێرە و ل «ڤان بهایان ل سەر BidManager دابنە» بدە.</div>
+  <div id="all" hidden>
+    <h2 style="margin-top:4px">ئەڤ پەنجەرە دێ ل سەر BidManager بیت:</h2>
+    <div id="cars" class="mine" role="group" aria-label="سەیارە" hidden></div>
+    <canvas id="card" width="1200" height="600" role="img"></canvas>
+    <button id="go" class="on wide">BidManager ب ڤان بهایان ڤە ڤەکە</button>
+    <div id="msg" class="warn" role="status" hidden></div>
+    <ul class="how">
+      <li>ژمارا بچویک bid ێ تە یە. ژمارا مەزن هەمی بهایە، حەتا دگەهیتە دەستێ تە.</li>
+      <li>پەنجەرەیێ ب تلەکێ ببە بن دوگمەیا <bdi>BID</bdi>، و ب دو تلان مەزن بکە.</li>
+      <li>دوگمەیا <bdi>BID</bdi> یا BidManager ب خۆ یە. Mazad ب تنێ بهایێ نیشا ددەت.</li>
+      <li id="more" hidden>بۆ سەیارەکا دی ڤەگەڕە ڤێرە و ل ناڤێ وێ بدە. بها دێ د پەنجەرەیێ دا هێنە گوهۆڕین.</li>
+    </ul>
+    <a id="back" class="btn wide" href="./">ڤەگەڕە حسابێ</a>
+  </div>
+</main>
+<script id="card-code">
+// What the calculator sent: {i: the open car, c: [{n: name, p: place, m: highest bid or null, r: [[bid, total], …]}]}. Whatever looks different is left out.
+function readCards(hash){
+  try{
+    const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(hash.replace(/^#/,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+    const line=t=>typeof t==='string'?t.replace(/\s+/g,' ').trim().slice(0,60):'', sum=n=>Number.isFinite(n)&&n>=0&&n<1e8;
+    const cars=o.c.slice(0,12).map(c=>({name:line(c.n),place:line(c.p),most:sum(c.m)?c.m:null,rows:c.r.filter(r=>sum(r[0])&&sum(r[1])).slice(0,12)})).filter(c=>c.rows.length);
+    return {cars,at:cars[o.i]?o.i:0};
+  }catch{return {cars:[],at:0}}
+}
+// One car as a picture: on top up to which bid to press, below it what each bid comes to. It is twice as wide as it is high, because that much room
+// is left under the BID button in BidManager's live auction on an iPhone (its own guide, youtube.com/watch?v=mUS1rHsgUH8, 6:00), and it has to be read at a glance.
+function drawCard(x,c,color){
+  const W=x.canvas.width, H=x.canvas.height, top=140, edge=34, usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+  const write=(text,px,py,size,ink,align,{weight=400,wide=W-2*edge,rtl=false}={})=>{
+    x.direction=rtl?'rtl':'ltr'; x.textAlign=align; x.textBaseline='middle'; x.fillStyle=ink;
+    const least=size*.7, much=t=>x.measureText(t).width>wide;
+    do x.font=`${weight} ${size}px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif`; while(much(text)&&(size-=2)>least);
+    if(much(text)){while(text&&much(text+'…'))text=text.slice(0,-1).trim();text+='…'}
+    x.fillText(text,px,py); return x.measureText(text).width;
+  };
+  const box=(px,py,w,h,fill)=>{x.fillStyle=fill;x.fillRect(px,py,w,h)};
+  box(0,0,W,H,color.card); box(0,0,W,top,c.most===0?color.over:color.go);
+  let used; // by the words on the right; the car gets what is left of the line
+  if(c.most){
+    used=write('لێ بدە حەتا',W-edge,top/2,56,color.goink,'right',{weight:600,rtl:true})+26;
+    used+=write(usd(c.most),W-edge-used,top/2+3,110,color.goink,'right',{weight:700});
+  }else if(c.most===0)used=write('لێ نەدە',W-edge,top/2,92,color.goink,'right',{weight:700,rtl:true});
+  else used=Math.max(write('ژمارا بچویک: bid',W-edge,top*.3,42,color.goink,'right',{rtl:true}),write('یا مەزن: ب گشتی',W-edge,top*.72,42,color.goink,'right',{weight:700,rtl:true}));
+  const car=[c.name,c.place].filter(Boolean), wide=W-2*edge-used-40;
+  car.forEach((t,i)=>write(t,edge,car.length<2?top/2:top*(i?.73:.31),i||car.length<2?46:50,color.goink,'left',{weight:i?400:600,wide}));
+
+  const cols=3, lines=Math.ceil(c.rows.length/cols), w=W/cols, h=(H-top)/lines;
+  c.rows.forEach(([bid,total],i)=>{ // from the right, like everything else in the program
+    const px=W-w*(i%cols+1), py=top+h*Math.floor(i/cols), last=c.most&&bid===c.most, over=c.most!=null&&bid>c.most;
+    if(last)box(px,py,w,h,color.pick);
+    write(usd(bid),px+w/2,py+h*.25,Math.min(54,h*.36),over?color.over:color.dim,'center',{weight:600,wide:w-30});
+    write((over&&c.most?'✕ ':'')+usd(total),px+w/2,py+h*.68,Math.min(84,h*.55),over?color.over:color.ink,'center',{weight:700,wide:w-24});
+  });
+  for(let i=1;i<lines;i++)box(0,top+h*i-1.5,W,3,color.line);
+  for(let i=1;i<cols;i++)box(w*i-1.5,top,3,H-top,color.line);
+}
+</script>
+<script>
+(()=>{
+  const $=id=>document.getElementById(id), card=$('card'), pen=card.getContext('2d'), say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+  const android=/Android/.test(navigator.userAgent), alone=navigator.standalone===true; // on the home screen of an iPhone, where the small window is refused
+  // the names with which BidManager's own page opens its phone program (read 2026-12-30)
+  const MANAGER=android?'intent://#Intent;scheme=bidmanager;package=io.bidmanager.bidmanager;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=io.bidmanager.bidmanager')+';end':'bidmanager://';
+  let cars=[], at=0;
+
+  function draw(){
+    if(!cars.length)return;
+    const css=getComputedStyle(document.documentElement);
+    drawCard(pen,cars[at],Object.fromEntries(['card','ink','dim','line','go','goink','pick','over'].map(k=>[k,css.getPropertyValue('--'+k).trim()])));
+  }
+  function show(){
+    const c=cars[at];
+    $('none').hidden=!!c; $('all').hidden=!c; if(!c)return;
+    $('cars').hidden=$('more').hidden=cars.length<2;
+    $('cars').replaceChildren(...cars.map((c,i)=>{
+      const b=document.createElement('button'), n=document.createElement('span'), m=document.createElement('b');
+      n.dir='auto'; n.textContent=c.name||c.place; m.textContent=c.most==null?'':c.most?'حەتا \u2066$'+c.most.toLocaleString('en-US')+'\u2069':'لێ نەدە';
+      b.append(n,m); b.classList.toggle('on',i===at); b.setAttribute('aria-pressed',i===at); b.onclick=()=>{at=i;show()}; return b;
+    }));
+    card.setAttribute('aria-label',[c.name,c.place,...c.rows.map(r=>r.join(' → '))].filter(Boolean).join(', '));
+    draw();
+  }
+  const load=()=>{({cars,at}=readCards(location.hash));say('');show()};
+  addEventListener('hashchange',load);
+  matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',draw);
+  $('back').hidden=/iPhone|iPad|iPod/.test(navigator.userAgent)&&history.length<2; // Safari was opened from the home screen: Mazad itself is there
+  load();
+
+  // ---- the picture as a video. It runs from the start, because a phone gives the small window only to a video that is ready at the moment of the touch.
+  const video=document.createElement('video'), apple=typeof video.webkitSetPresentationMode==='function';
+  video.muted=video.autoplay=video.playsInline=true; for(const a of ['muted','playsinline'])video.setAttribute(a,'');
+  if(card.captureStream&&!alone){video.srcObject=card.captureStream(4);document.body.append(video);draw();video.play().catch(()=>{})}
+  setInterval(draw,1000); // a stream without new pictures counts as stopped
+  const up=()=>apple?video.webkitPresentationMode==='picture-in-picture':!!document.pictureInPictureElement;
+  const opened=()=>new Promise((yes,no)=>{const end=Date.now()+2500, look=()=>up()?yes():Date.now()>end?no(new Error('refused')):setTimeout(look,60);look()});
+  const running=()=>Promise.race([video.play(),new Promise((_,no)=>setTimeout(()=>no(new Error('no picture')),4000))]); // it waits for as long as no picture comes
+
+  let busy=false, failed=0;
+  $('go').onclick=async()=>{
+    if(alone){location.href='x-safari-'+location.href;return}
+    if(busy)return; busy=true; say('');
+    try{
+      if(!up()){
+        if(!video.srcObject||!apple&&!video.requestPictureInPicture)throw new Error('missing');
+        draw(); await running();
+        // Safari's own way first: on an iPhone the common one does not count the touch any more once play() has been waited for (tried by others on iOS 27)
+        if(apple)video.webkitSetPresentationMode('picture-in-picture'); else await video.requestPictureInPicture();
+        await opened(); failed=0;
+        await new Promise(r=>setTimeout(r,500)); // the window has to be out before this page goes to the back
+      }
+      location.href=MANAGER;
+      setTimeout(()=>{if(!document.hidden)say('ئەگەر BidManager ڤەنەبوو، ب دەست ڤەکە. پەنجەرا بچویک دێ ل سەر مینیت.')},3500);
+    }catch(e){
+      say(e.message==='missing'?`ئەڤ پروگرامە پەنجەرا بچویک ناڤەکەت. ئەڤی لاپەرەی د ${android?'Chrome':'Safari'} دا ڤەکە.`:'پەنجەرا بچویک ڤەنەبوو. دیسا ل دوگمەیێ بدە.'+(failed++?' ('+[e.name,e.message].join(': ').slice(0,90)+')':''));
+    }
+    busy=false;
+  };
+  addEventListener('visibilitychange',()=>{if(!document.hidden){say('');draw()}});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+ "id": "./",
+ "name": "Mazad",
+ "short_name": "Mazad",
+ "description": "دبێژیتە تە ل مەزادا سەیارێ حەتا چەند لێ بدەی، ب هەمی مەسرەفێن حەتا کوردستانێ ڤە.",
+ "lang": "ku",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0d6e4c",
+ "theme_color": "#0d6e4c",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
